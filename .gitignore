@@ -35,3 +35,8 @@ dist-ssr
 # Original Read-Only Raw Source Assets
 IMAGES/
 *.zip
+
+# Panorama render scratch
+tools/render/work/
+tools/render/.venv/
+__pycache__/

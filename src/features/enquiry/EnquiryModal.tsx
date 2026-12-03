@@ -9,6 +9,15 @@ import { validateIndianMobile, formatINR } from '../../lib/utils';
 import { SiteVisitEnquiry } from '../../types/enquiry';
 import { Calendar, User, Phone, Mail, Clock, MessageSquare, Sparkles } from 'lucide-react';
 
+/** Local calendar date a few days from today, formatted for a date input. */
+const dateInDays = (days: number): string => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+};
+
 export const EnquiryModal: React.FC = () => {
   const {
     isEnquiryModalOpen,
@@ -24,7 +33,7 @@ export const EnquiryModal: React.FC = () => {
   const [name, setName] = useState<string>('');
   const [phone, setPhone] = useState<string>('');
   const [email, setEmail] = useState<string>('');
-  const [date, setDate] = useState<string>('2026-11-25');
+  const [date, setDate] = useState<string>(() => dateInDays(3));
   const [timeSlot, setTimeSlot] = useState<string>('10:30 AM - 12:30 PM');
   const [message, setMessage] = useState<string>('');
 
@@ -184,6 +193,7 @@ export const EnquiryModal: React.FC = () => {
               <input
                 type="date"
                 required
+                min={dateInDays(0)}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 className="w-full text-xs p-2 rounded bg-canvas-light border border-canvas-muted text-ink-primary focus:border-accent-terracotta focus:outline-none"

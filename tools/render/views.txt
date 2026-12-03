@@ -1,0 +1,1 @@
+foyer:0.0,4.6 gallery:-0.6,7.2 dining:6.7,8.2 lounge:6.75,12.7 kitchen:7.0,3.7 balcony:7.8,16.9 family:1.2,13.5 master:-10.5,10.3 ensuite:-9.9,5.1 bedroom:-5.85,13.0 terrace:-9.0,17.0
