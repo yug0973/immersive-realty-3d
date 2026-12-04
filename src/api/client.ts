@@ -2,6 +2,7 @@ import { ALL_FLATS, BUILDING_FLOORS, getFlatById } from '../data/buildingData';
 import { PROJECT_DATA } from '../data/projectData';
 import { FlatData, FloorData, ProjectMetadata } from '../types/building';
 import { SiteVisitEnquiry } from '../types/enquiry';
+import { useCrm } from '../crm/store';
 import { getStoredEnquiries, saveEnquiry, updateEnquiryStatus } from './mockStorage';
 
 /**
@@ -41,6 +42,15 @@ export const api = {
       status: 'NEW',
     };
     saveEnquiry(newEnquiry);
+    useCrm.getState().add({
+      name: payload.customerName,
+      phone: payload.phoneNumber,
+      email: payload.email,
+      floor: payload.floorNumber,
+      source: '3D tower',
+      followUp: payload.preferredDate,
+      note: `Site visit requested for ${payload.preferredDate}, ${payload.timeSlot}. ${payload.message ?? ''}`,
+    });
     return newEnquiry;
   },
 

@@ -1,10 +1,11 @@
-import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { ArrowLeft, CalendarCheck, Images, Maximize, Minimize, MousePointerClick, Moon, Sun, Sunset } from 'lucide-react';
 import type { TimeOfDay } from './Atmosphere';
 import { EnquiryModal } from '../features/enquiry/EnquiryModal';
 import { useAppStore } from '../store/useAppStore';
-import { CARPET_SQFT, LEVELS, PROJECT, RESIDENCES, ROOM_LABELS, TERRACE_SQFT, formatPrice, getResidence } from './config';
+import { CARPET_SQFT, LEVELS, PROJECT, ROOM_LABELS, TERRACE_SQFT, formatPrice, getResidence } from './config';
+import { unitStates, useCrm } from '../crm/store';
 import type { Mode } from './TowerEngine';
 import { TowerEngine } from './TowerEngine';
 import './tower.css';
@@ -122,8 +123,20 @@ export const TowerExperience: React.FC = () => {
   };
 
   const open = (n: number) => void engine.current?.openFloor(n);
-  const shown = hovered ? getResidence(hovered) : null;
-  const residence = level ? getResidence(level) : null;
+
+  // The website can ask for a floor with #tower/<level>; open it once the model is ready.
+  const asked = useRef(Number(window.location.hash.split('/')[1]) || 0);
+  useEffect(() => {
+    if (mode !== 'tower' || !asked.current) return;
+    const wanted = asked.current;
+    asked.current = 0;
+    if (wanted >= 1 && wanted <= LEVELS) void engine.current?.openFloor(wanted);
+  }, [mode]);
+  // Availability follows the sales desk, so the tower and the website always agree.
+  const leads = useCrm((s) => s.leads);
+  const residences = useMemo(() => unitStates(leads).map((u) => ({ ...getResidence(u.level), availability: u.state })), [leads]);
+  const shown = hovered ? residences[hovered - 1] : null;
+  const residence = level ? residences[level - 1] : null;
   const busy = mode === 'moving' || mode === 'loading';
 
   return (
@@ -148,6 +161,9 @@ export const TowerExperience: React.FC = () => {
             <span>{PROJECT.locality}</span>
           </div>
           <div className="twr-actions">
+            <a className="twr-ghost twr-home" href="#">
+              <ArrowLeft size={15} /> <span>Website</span>
+            </a>
             {mode !== 'loading' && (
               <div className="twr-segment" role="group" aria-label="Time of day">
                 {TIMES.map(({ key, label, Icon }) => (
@@ -180,7 +196,7 @@ export const TowerExperience: React.FC = () => {
             <p className="twr-eyebrow">Sky residences</p>
             <h2>{PROJECT.tagline}</h2>
             <ol>
-              {RESIDENCES.slice()
+              {residences.slice()
                 .reverse()
                 .map((r) => (
                   <li key={r.level}>

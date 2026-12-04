@@ -233,3 +233,9 @@ No changes to UI components (`EnquiryModal`, `AdminLeadsPage`, `PriceCard`) are 
   - High-contrast typography passing WCAG AA requirements.
   - Respects `prefers-reduced-motion` with instant transitions.
 * **Human Copywriting**: Indian English real estate terminology, Sevasi-Bhayli neighborhood context, and honest demonstration notices with `DEMO-RERA-0000` disclaimer.
+
+## Website, 3D tower and sales desk
+
+- `/` website, `#tower` or `#tower/<floor>` the 3D model, `#crm` the demo sales desk.
+- The sales desk has no server: leads are kept in this browser only. Do not enter real customer details.
+- Website photos are not included. See [PHOTOS.md](PHOTOS.md).
